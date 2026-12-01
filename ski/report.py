@@ -104,14 +104,17 @@ def forecast(resort, target):
         'latitude':resort['lat'], 'longitude':resort['lon'],
         'daily':'temperature_2m_max,temperature_2m_min,snowfall_sum,rain_sum,wind_speed_10m_max',
         'temperature_unit':'fahrenheit','wind_speed_unit':'mph','precipitation_unit':'inch',
-        'timezone':'America/New_York','forecast_days':3}).json()['daily']
+        'timezone':'America/New_York','forecast_days':3}).json()
+    units = data.get('daily_units', {})
+    data = data['daily']
     i = data['time'].index(target.isoformat())
     vals = [data[k][i] for k in ('temperature_2m_min','temperature_2m_max','snowfall_sum','rain_sum','wind_speed_10m_max')]
     if any(x is None for x in vals):
         raise ValueError('Incomplete forecast')
     low, high, snow, rain, wind = vals
-    # Open-Meteo snowfall_sum is always centimeters, even with precipitation_unit=inch.
-    return f'{low:.0f}–{high:.0f}°F; snow {snow/2.54:.1f}"; rain {rain:.2f}"; wind up to {wind:.0f} mph'
+    # Honor the response units rather than assuming snowfall follows rain units.
+    snow_inches = snow/2.54 if units.get('snowfall_sum') == 'cm' else snow
+    return f'{low:.0f}–{high:.0f}°F; snow {snow_inches:.1f}"; rain {rain:.2f}"; wind up to {wind:.0f} mph'
 
 def chunks(text, limit=3900):
     buf = ''

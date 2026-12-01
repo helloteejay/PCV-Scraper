@@ -18,7 +18,7 @@ class BriefingTests(unittest.TestCase):
     def test_forecast_snow_cm_to_inches_and_tomorrow(self):
         class Response:
             def json(self):
-                return {'daily':{'time':['2026-12-02'],'temperature_2m_min':[20], 'temperature_2m_max':[30],'snowfall_sum':[2.54],'rain_sum':[0],'wind_speed_10m_max':[12]}}
+                return {'daily_units':{'snowfall_sum':'cm'},'daily':{'time':['2026-12-02'],'temperature_2m_min':[20], 'temperature_2m_max':[30],'snowfall_sum':[2.54],'rain_sum':[0],'wind_speed_10m_max':[12]}}
         with patch.object(m,'get',return_value=Response()):
             self.assertIn('snow 1.0"',m.forecast({'lat':42,'lon':-73},datetime(2026,12,2).date()))
     def test_routes_over_cutoff_excluded_and_failures_visible(self):
