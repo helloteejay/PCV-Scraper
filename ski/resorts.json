@@ -3,85 +3,99 @@
     "name": "Shawnee Mountain",
     "lat": 41.038,
     "lon": -75.085,
-    "report": "https://shawneemt.com/snow-report/"
+    "report": "https://shawneemt.com/snow-report/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/shawnee-mountain-ski-area/skireport"
   },
   {
     "name": "Mohawk Mountain",
     "lat": 41.838,
     "lon": -73.314,
-    "report": "https://www.mohawkmtn.com/snow-report/"
+    "report": "https://www.mohawkmtn.com/snow-report/",
+    "secondary": "https://www.onthesnow.com/connecticut/mohawk-mountain/skireport"
   },
   {
     "name": "Catamount",
     "lat": 42.17,
     "lon": -73.478,
-    "report": "https://catamountski.com/winter/the-mountain/mountain-conditions"
+    "report": "https://catamountski.com/winter/the-mountain/mountain-conditions",
+    "secondary": "https://www.onthesnow.com/new-york/catamount/skireport"
   },
   {
     "name": "Ski Big Bear",
     "lat": 41.523,
     "lon": -75.026,
-    "report": "https://ski-bigbear.com/"
+    "report": "https://ski-bigbear.com/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/ski-big-bear/skireport"
   },
   {
     "name": "Montage Mountain",
     "lat": 41.352,
     "lon": -75.663,
-    "report": "https://www.montagemountainresorts.com/"
+    "report": "https://www.montagemountainresorts.com/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/montage-mountain/skireport"
   },
   {
     "name": "Bear Creek",
     "lat": 40.455,
     "lon": -75.625,
-    "report": "https://www.bcmountainresort.com/activities/ski-snowboarding/ski-conditions/"
+    "report": "https://www.bcmountainresort.com/activities/ski-snowboarding/ski-conditions/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/bear-creek-mountain-resort/skireport"
   },
   {
     "name": "Powder Ridge CT",
     "lat": 41.502,
     "lon": -72.736,
-    "report": "https://powderridgepark.com/"
+    "report": "https://powderridgepark.com/",
+    "secondary": "https://www.onthesnow.com/connecticut/powder-ridge-park/skireport"
   },
   {
     "name": "Spring Mountain",
     "lat": 40.285,
     "lon": -75.455,
-    "report": "https://springmountainadventures.com/"
+    "report": "https://springmountainadventures.com/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/spring-mountain-ski-area/skireport"
   },
   {
     "name": "Bousquet",
     "lat": 42.419,
     "lon": -73.278,
-    "report": "https://bousquetmountain.com/lift-trail-status/"
+    "report": "https://bousquetmountain.com/lift-trail-status/",
+    "secondary": "https://www.onthesnow.com/massachusetts/bousquet-ski-area/skireport"
   },
   {
     "name": "Berkshire East",
     "lat": 42.622,
     "lon": -72.878,
-    "report": "https://berkshireeast.com/winter/mountain-conditions"
+    "report": "https://berkshireeast.com/winter/mountain-conditions",
+    "secondary": "https://www.onthesnow.com/massachusetts/berkshire-east/skireport"
   },
   {
     "name": "Maple Ski Ridge",
     "lat": 42.811,
     "lon": -74.059,
-    "report": "https://www.mapleskiridge.com/"
+    "report": "https://www.mapleskiridge.com/",
+    "secondary": "https://www.onthesnow.com/new-york/maple-ski-ridge/skireport"
   },
   {
     "name": "West Mountain",
     "lat": 43.286,
     "lon": -73.726,
-    "report": "https://westmountain.com/"
+    "report": "https://westmountain.com/",
+    "secondary": "https://www.onthesnow.com/new-york/west-mountain/skireport"
   },
   {
     "name": "Greek Peak",
     "lat": 42.509,
     "lon": -76.145,
-    "report": "https://www.greekpeak.net/"
+    "report": "https://www.greekpeak.net/",
+    "secondary": "https://www.onthesnow.com/new-york/greek-peak/skireport"
   },
   {
     "name": "Belleayre",
     "lat": 42.142,
     "lon": -74.503,
     "report": "https://www.belleayre.com/mountain/conditions/",
-    "allied": true
+    "allied": true,
+    "secondary": "https://www.onthesnow.com/new-york/belleayre/skireport"
   }
 ]

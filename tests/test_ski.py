@@ -27,6 +27,13 @@ class BriefingTests(unittest.TestCase):
         self.assertIn('Wed, Dec 02, 2026',report)
         self.assertIn('No resorts confirmed',report)
         self.assertIn('Driving lookup unavailable: Catamount',report)
+    def test_secondary_status_ignores_boilerplate(self):
+        class Response:
+            text = '<p>Last Updated: Dec 01. only recorded during opening to closing dates. Closed · Shawnee is closed. Projected reopening: Dec 18. Recent Snowfall 0 inches</p>'
+        with patch.object(m,'get',return_value=Response()):
+            result=m.secondary_report({'secondary':'https://example.com'})
+        self.assertIn('Closed · Shawnee',result)
+        self.assertNotIn('Recent Snowfall',result)
     def test_delivery_failures_raise(self):
         with patch.dict(m.os.environ,{'TELEGRAM_BOT_TOKEN':'test','TELEGRAM_CHAT_ID':'test'}),patch.object(m.requests,'post',side_effect=m.requests.Timeout()):
             with self.assertRaisesRegex(RuntimeError,'delivery failed'):

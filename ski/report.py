@@ -86,6 +86,19 @@ def official_report(resort):
         return 'STALE DATE(S) '+', '.join(stale)+' — do not assume current: '+excerpt
     return excerpt
 
+def secondary_report(resort):
+    text = BeautifulSoup(get(resort['secondary']).text, 'html.parser').get_text(' ', strip=True)
+    updated = re.search(r'Last Updated:\s*([^.]*)', text)
+    # Drop boilerplate before the actual operating-status section.
+    body = text.split("closing dates.", 1)[-1]
+    status = re.search(r'(Temporarily Closed|Closed|Open|Weekends Only)\s*[·•]?', body)
+    if not status:
+        return 'Secondary operating status unavailable.'
+    section = body[status.start():].split('Recent Snowfall',1)[0]
+    section = section.split('Provide Feedback',1)[0]
+    return ('Updated '+updated.group(1)+': ' if updated else 'Date unknown: ')+section[:350].strip()
+
+
 def forecast(resort, target):
     data = get('https://api.open-meteo.com/v1/forecast', params={
         'latitude':resort['lat'], 'longitude':resort['lon'],
@@ -153,12 +166,16 @@ def build(now, origin, max_hours, limit):
         except Exception:
             conditions = 'Official report unavailable.'
         try:
+            supplement = secondary_report(r)
+        except Exception:
+            supplement = 'Secondary operating status unavailable.'
+        try:
             weather = forecast(r, target)
         except Exception:
             weather = 'Forecast unavailable.'
         hours, minutes = divmod(round(r['hours']*60),60)
         access = 'Allied: 25% off window rate, up to 2 days' if r.get('allied') else 'Indy partner: check blackout/reservation rules'
-        blocks.append(f'{r["name"]} • {round(r["miles"])} mi • {hours}h {minutes:02}m\n{access}\nTomorrow: {weather}\nOfficial report excerpt (date unverified): {conditions[:650]}\n{r["report"]}')
+        blocks.append(f'{r["name"]} • {round(r["miles"])} mi • {hours}h {minutes:02}m\n{access}\nTomorrow: {weather}\nStatus via OnTheSnow: {supplement}\nOfficial excerpt (publication date unverified): {conditions[:280]}\n{r["report"]}\n{r["secondary"]}')
     if not candidates:
         blocks.append('No resorts confirmed within the driving limit. This does not mean all resorts are closed.')
     if failures:
