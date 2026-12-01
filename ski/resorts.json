@@ -1,0 +1,87 @@
+[
+  {
+    "name": "Shawnee Mountain",
+    "lat": 41.038,
+    "lon": -75.085,
+    "report": "https://shawneemt.com/snow-report/"
+  },
+  {
+    "name": "Mohawk Mountain",
+    "lat": 41.838,
+    "lon": -73.314,
+    "report": "https://www.mohawkmtn.com/snow-report/"
+  },
+  {
+    "name": "Catamount",
+    "lat": 42.17,
+    "lon": -73.478,
+    "report": "https://catamountski.com/winter/the-mountain/mountain-conditions"
+  },
+  {
+    "name": "Ski Big Bear",
+    "lat": 41.523,
+    "lon": -75.026,
+    "report": "https://ski-bigbear.com/"
+  },
+  {
+    "name": "Montage Mountain",
+    "lat": 41.352,
+    "lon": -75.663,
+    "report": "https://www.montagemountainresorts.com/"
+  },
+  {
+    "name": "Bear Creek",
+    "lat": 40.455,
+    "lon": -75.625,
+    "report": "https://www.bcmountainresort.com/activities/ski-snowboarding/ski-conditions/"
+  },
+  {
+    "name": "Powder Ridge CT",
+    "lat": 41.502,
+    "lon": -72.736,
+    "report": "https://powderridgepark.com/"
+  },
+  {
+    "name": "Spring Mountain",
+    "lat": 40.285,
+    "lon": -75.455,
+    "report": "https://springmountainadventures.com/"
+  },
+  {
+    "name": "Bousquet",
+    "lat": 42.419,
+    "lon": -73.278,
+    "report": "https://bousquetmountain.com/lift-trail-status/"
+  },
+  {
+    "name": "Berkshire East",
+    "lat": 42.622,
+    "lon": -72.878,
+    "report": "https://berkshireeast.com/winter/mountain-conditions"
+  },
+  {
+    "name": "Maple Ski Ridge",
+    "lat": 42.811,
+    "lon": -74.059,
+    "report": "https://www.mapleskiridge.com/"
+  },
+  {
+    "name": "West Mountain",
+    "lat": 43.286,
+    "lon": -73.726,
+    "report": "https://westmountain.com/"
+  },
+  {
+    "name": "Greek Peak",
+    "lat": 42.509,
+    "lon": -76.145,
+    "report": "https://www.greekpeak.net/"
+  },
+  {
+    "name": "Belleayre",
+    "lat": 42.142,
+    "lon": -74.503,
+    "report": "https://www.belleayre.com/mountain/conditions/",
+    "allied": true
+  }
+]
