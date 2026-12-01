@@ -1,0 +1,50 @@
+name: IceCoast daily ski report
+on:
+  schedule:
+    - cron: '0 14 * * *'
+    - cron: '0 15 * * *'
+  workflow_dispatch:
+    inputs:
+      send_message:
+        description: Send the report to Telegram
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: icecoast-daily
+  cancel-in-progress: false
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: ski/requirements.txt
+      - run: pip install -r ski/requirements.txt
+      - run: python -m playwright install --with-deps chromium
+      - run: python -m unittest discover -s tests -p test_ski.py
+      - name: Build tomorrow’s report
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          SKI_ORIGIN: ${{ secrets.SKI_ORIGIN || '40.774,-73.960' }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
+          SEND_MESSAGE: ${{ github.event_name == 'schedule' || inputs.send_message }}
+        run: |
+          if [ "$SEND_MESSAGE" = "true" ]; then
+            python ski/report.py --send
+          else
+            python ski/report.py
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: icecoast-report
+          path: ski/output/latest.txt
+          retention-days: 7
+          if-no-files-found: ignore
