@@ -9,6 +9,10 @@ on:
         description: Send the report to Telegram
         type: boolean
         default: false
+      preview_only:
+        description: Send a one-time no-options format preview
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -34,9 +38,12 @@ jobs:
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           SKI_ORIGIN: ${{ secrets.SKI_ORIGIN || '40.774,-73.960' }}
           SCHEDULE_CRON: ${{ github.event.schedule }}
+          PREVIEW_ONLY: ${{ inputs.preview_only }}
           SEND_MESSAGE: ${{ github.event_name == 'schedule' || inputs.send_message }}
         run: |
-          if [ "$SEND_MESSAGE" = "true" ]; then
+          if [ "$PREVIEW_ONLY" = "true" ]; then
+            python ski/report.py --send-preview
+          elif [ "$SEND_MESSAGE" = "true" ]; then
             python ski/report.py --send
           else
             python ski/report.py

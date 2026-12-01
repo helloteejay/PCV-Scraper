@@ -233,9 +233,15 @@ def build(now, origin, max_hours, limit):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--send', action='store_true')
+    parser.add_argument('--send-preview', action='store_true')
     parser.add_argument('--limit', type=int, default=10)
     args = parser.parse_args()
     now = datetime.now(ET)
+    if args.send_preview:
+        target = now.date()+timedelta(days=1)
+        send(f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nOne-time preview • Indy • up to 4h 30m from the Upper East Side\n\nNo verified skiable options found in the latest check. Some reports were unavailable, so this is not confirmation that every resort is closed.\n\nFavorites\n• Catamount: 115 mi • 2h 48m — opening not verified.\n• Berkshire East: 190 mi • 4h 16m — reported closed; projected opening Dec 11.\n\nWhen skiing qualifies, you’ll see drive distance/time, operating trails and lifts, tomorrow’s forecast, and report links.\n\nOSRM estimates exclude live traffic. This preview was requested; daily alerts stay quiet when no resort qualifies.')
+        print('One-time Telegram preview sent.')
+        return
     # Two UTC schedules preserve 10 AM ET through DST. Gate by scheduled event,
     # rather than runner start time, so a delayed Actions job still delivers.
     schedule = os.environ.get('SCHEDULE_CRON')
