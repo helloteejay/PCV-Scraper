@@ -201,7 +201,7 @@ def build(now, origin, max_hours, limit):
                 candidates.append(resort)
     candidates.sort(key=lambda r:r['hours'])
     blocks = [f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nIndy • ≤{max_hours:g}h drive • checked {now:%b %d, %I:%M %p} ET',
-        'Road estimates: OSRM, no live traffic. Forecast: Open-Meteo at resort base. Only fresh reports with operating lifts/trails and a tomorrow-compatible schedule are included. Confirm Indy access before booking.']
+        'Forecast: Open-Meteo at resort base. Only fresh reports with operating lifts/trails and a tomorrow-compatible schedule are included. Confirm Indy access before booking.']
     included = 0
     for r in candidates:
         try:
@@ -239,7 +239,7 @@ def main():
     now = datetime.now(ET)
     if args.send_preview:
         target = now.date()+timedelta(days=1)
-        send(f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nOne-time preview • Indy • up to 4h 30m from the Upper East Side\n\nNo verified skiable options found in the latest check. Some reports were unavailable, so this is not confirmation that every resort is closed.\n\nFavorites\n• Catamount: 115 mi • 2h 48m — opening not verified.\n• Berkshire East: 190 mi • 4h 16m — reported closed; projected opening Dec 11.\n\nWhen skiing qualifies, you’ll see drive distance/time, operating trails and lifts, tomorrow’s forecast, and report links.\n\nOSRM estimates exclude live traffic. This preview was requested; daily alerts stay quiet when no resort qualifies.')
+        send(f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nPreview • Indy • up to 4h 30m\n\nNo verified skiable options found in the latest check.\n\nDaily alerts stay quiet when no resort qualifies.')
         print('One-time Telegram preview sent.')
         return
     # Two UTC schedules preserve 10 AM ET through DST. Gate by scheduled event,
