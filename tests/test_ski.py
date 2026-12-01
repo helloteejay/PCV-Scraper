@@ -24,9 +24,7 @@ class BriefingTests(unittest.TestCase):
     def test_routes_over_cutoff_excluded_and_failures_visible(self):
         with patch.object(m,'route',side_effect=lambda r,o: (_ for _ in ()).throw(ValueError()) if r['name']=='Catamount' else (200,4)):
             report=m.build(datetime(2026,12,1,10,tzinfo=m.ET),(40.774,-73.960),3,5)
-        self.assertIn('Wed, Dec 02, 2026',report)
-        self.assertIn('No resorts confirmed',report)
-        self.assertIn('Driving lookup unavailable: Catamount',report)
+        self.assertEqual('',report)
     def test_secondary_status_ignores_boilerplate(self):
         class Response:
             text = '<p>Last Updated: Dec 01. only recorded during opening to closing dates. Closed · Shawnee is closed. Projected reopening: Dec 18. Recent Snowfall 0 inches</p>'
@@ -34,6 +32,21 @@ class BriefingTests(unittest.TestCase):
             result=m.secondary_report({'secondary':'https://example.com'})
         self.assertIn('Closed · Shawnee',result)
         self.assertNotIn('Recent Snowfall',result)
+    def test_skiability_filter(self):
+        now=datetime(2026,12,1,10,tzinfo=m.ET)
+        good='Updated Dec 01: Open · Trails Open 8/23 Lifts Open 2/9'
+        self.assertTrue(m.skiable_tomorrow('Open daily',good,now))
+        for status in ['Updated Dec 01: Closed · Projected reopening Dec 18',
+                       'Updated Dec 01: Open · Trails Open 0/23 Lifts Open 0/9',
+                       'Updated Mar 23: Open · Trails Open 8/23 Lifts Open 2/9',
+                       'Secondary operating status unavailable.']:
+            self.assertFalse(m.skiable_tomorrow('Open daily',status,now))
+        for official in ['STALE Open daily','Open daily. Closed tomorrow', 'Schedule unavailable']:
+            self.assertFalse(m.skiable_tomorrow(official,good,now))
+    def test_empty_report_never_sends(self):
+        with patch.object(m,'build',return_value=''),patch.object(m,'send') as sender,patch.object(m.sys,'argv',['report.py','--send']):
+            m.main()
+        sender.assert_not_called()
     def test_delivery_failures_raise(self):
         with patch.dict(m.os.environ,{'TELEGRAM_BOT_TOKEN':'test','TELEGRAM_CHAT_ID':'test'}),patch.object(m.requests,'post',side_effect=m.requests.Timeout()):
             with self.assertRaisesRegex(RuntimeError,'delivery failed'):

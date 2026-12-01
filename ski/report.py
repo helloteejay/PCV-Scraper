@@ -99,6 +99,45 @@ def secondary_report(resort):
     return ('Updated '+updated.group(1)+': ' if updated else 'Date unknown: ')+section[:350].strip()
 
 
+def skiable_tomorrow(conditions, supplement, now):
+    """Fail closed: require fresh status, operating lifts/trails, and a schedule."""
+    target = now.date() + timedelta(days=1)
+    if re.search(r'closed|projected reopen|temporarily|status unavailable', supplement, re.I):
+        return False
+    stamp = re.search(r'Updated ([A-Za-z]{3}) (\d{1,2})', supplement)
+    if not stamp:
+        return False
+    try:
+        published = datetime.strptime(f'{now.year} {stamp[1]} {stamp[2]}','%Y %b %d').date()
+        if published > now.date():
+            published = published.replace(year=published.year-1)
+        if not 0 <= (now.date()-published).days <= 1:
+            return False
+    except ValueError:
+        return False
+    if not re.search(r'\bOpen\b', supplement):
+        return False
+    # Accept label-before-value and value-before-label layouts, never totals alone.
+    def positive(label):
+        for pattern in (rf'{label}\s*[:|]?\s*(\d+)(?:\s*/\s*\d+)?',
+                        rf'(\d+)(?:\s*/\s*\d+)?\s*{label}'):
+            match = re.search(pattern, supplement, re.I)
+            if match and int(match[1]) > 0:
+                return True
+        return False
+    if not positive(r'(?:Trails Open|Open Trails)') or not positive(r'(?:Lifts Open|Open Lifts|Lifts Operating)'):
+        return False
+    # Stale official copy cannot establish tomorrow's operating schedule.
+    schedule = conditions if not re.search(r'STALE|unavailable|could not', conditions, re.I) else ''
+    if re.search(r'(?:closed|no skiing)\s+tomorrow|tomorrow[^.|]{0,35}closed', schedule, re.I):
+        return False
+    weekday = target.strftime('%A')
+    if re.search(rf'closed\s+(?:on\s+)?{weekday}', schedule, re.I):
+        return False
+    return bool(re.search(r'open daily|open (?:seven|7) days|open tomorrow|tomorrow[^.|]{0,30}open', schedule, re.I)
+                or (target.weekday() >= 5 and 'Weekends Only' in supplement))
+
+
 def forecast(resort, target):
     data = get('https://api.open-meteo.com/v1/forecast', params={
         'latitude':resort['lat'], 'longitude':resort['lon'],
@@ -162,8 +201,9 @@ def build(now, origin, max_hours, limit):
                 candidates.append(resort)
     candidates.sort(key=lambda r:r['hours'])
     blocks = [f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nIndy • ≤{max_hours:g}h drive • checked {now:%b %d, %I:%M %p} ET',
-        'Road estimates: OSRM, no live traffic. Forecast: Open-Meteo at resort base. Official excerpts describe current reports and may be stale; tomorrow’s operation and Indy availability require confirmation.']
-    for r in candidates[:limit]:
+        'Road estimates: OSRM, no live traffic. Forecast: Open-Meteo at resort base. Only fresh reports with operating lifts/trails and a tomorrow-compatible schedule are included. Confirm Indy access before booking.']
+    included = 0
+    for r in candidates:
         try:
             conditions = official_report(r)
         except Exception:
@@ -172,6 +212,10 @@ def build(now, origin, max_hours, limit):
             supplement = secondary_report(r)
         except Exception:
             supplement = 'Secondary operating status unavailable.'
+        if not skiable_tomorrow(conditions, supplement, now):
+            print(f'Skipping {r["name"]}: skiing tomorrow not verified.', file=sys.stderr)
+            continue
+        included += 1
         try:
             weather = forecast(r, target)
         except Exception:
@@ -179,10 +223,10 @@ def build(now, origin, max_hours, limit):
         hours, minutes = divmod(round(r['hours']*60),60)
         access = 'Allied: 25% off window rate, up to 2 days' if r.get('allied') else 'Indy partner: check blackout/reservation rules'
         blocks.append(f'{r["name"]} • {round(r["miles"])} mi • {hours}h {minutes:02}m\n{access}\nTomorrow: {weather}\nStatus via OnTheSnow: {supplement}\nOfficial excerpt (publication date unverified): {conditions[:280]}\n{r["report"]}\n{r["secondary"]}')
-    if not candidates:
-        blocks.append('No resorts confirmed within the driving limit. This does not mean all resorts are closed.')
-    if failures:
-        blocks.append('Driving lookup unavailable: '+', '.join(failures))
+        if included >= limit:
+            break
+    if not included:
+        return ''
     blocks.append('Indy access / reservations: https://www.indyskipass.com/blackout-dates-reservations')
     return '\n\n'.join(blocks)
 
@@ -209,8 +253,10 @@ def main():
     out.mkdir(exist_ok=True)
     (out/'latest.txt').write_text(report)
     print(report)
-    if args.send:
+    if args.send and report:
         send(report)
+    elif not report:
+        print('No verified skiable options for tomorrow; no Telegram notification.')
 
 if __name__ == '__main__':
     main()
