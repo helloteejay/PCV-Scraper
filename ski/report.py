@@ -192,7 +192,7 @@ def build(now, origin, max_hours, limit):
             return dict(r, miles=miles, hours=hours), None
         except Exception:
             return None, r['name']
-    nearby = [r for r in resorts if straight_miles(origin,(r['lat'],r['lon'])) <= 220]
+    nearby = [r for r in resorts if straight_miles(origin,(r['lat'],r['lon'])) <= 300]
     with ThreadPoolExecutor(max_workers=3) as pool:
         for resort, failed in pool.map(measure, nearby):
             if failed:
@@ -248,7 +248,7 @@ def main():
     origin = tuple(map(float,os.environ.get('SKI_ORIGIN','40.774,-73.960').split(',')))
     if len(origin)!=2 or not (-90<=origin[0]<=90 and -180<=origin[1]<=180):
         raise ValueError('SKI_ORIGIN must be latitude,longitude')
-    report = build(now, origin, float(os.environ.get('SKI_MAX_HOURS','3')), args.limit)
+    report = build(now, origin, float(os.environ.get('SKI_MAX_HOURS','4.5')), args.limit)
     out = ROOT/'output'
     out.mkdir(exist_ok=True)
     (out/'latest.txt').write_text(report)

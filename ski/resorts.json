@@ -97,5 +97,105 @@
     "report": "https://www.belleayre.com/mountain/conditions/",
     "allied": true,
     "secondary": "https://www.onthesnow.com/new-york/belleayre/skireport"
+  },
+  {
+    "name": "Magic Mountain",
+    "lat": 43.201,
+    "lon": -72.772,
+    "report": "https://magicmtn.com/snow-report/",
+    "secondary": "https://www.onthesnow.com/vermont/magic-mountain/skireport"
+  },
+  {
+    "name": "Saskadena Six",
+    "lat": 43.665,
+    "lon": -72.543,
+    "report": "https://www.saskadenasix.com/",
+    "secondary": "https://www.onthesnow.com/vermont/suicide-six/skireport"
+  },
+  {
+    "name": "Middlebury Snowbowl",
+    "lat": 43.939,
+    "lon": -72.957,
+    "report": "https://www.middleburysnowbowl.com/",
+    "secondary": "https://www.onthesnow.com/vermont/middlebury-college-snow-bowl/skireport"
+  },
+  {
+    "name": "Pats Peak",
+    "lat": 43.164,
+    "lon": -71.795,
+    "report": "https://www.patspeak.com/",
+    "secondary": "https://www.onthesnow.com/new-hampshire/pats-peak/skireport"
+  },
+  {
+    "name": "Dartmouth Skiway",
+    "lat": 43.787,
+    "lon": -72.1,
+    "report": "https://www.dartmouthskiway.com/",
+    "secondary": "https://www.onthesnow.com/new-hampshire/dartmouth-skiway/skireport"
+  },
+  {
+    "name": "Ragged Mountain",
+    "lat": 43.485,
+    "lon": -71.842,
+    "report": "https://www.raggedmountainresort.com/",
+    "secondary": "https://www.onthesnow.com/new-hampshire/ragged-mountain-resort/skireport"
+  },
+  {
+    "name": "Ski Sawmill",
+    "lat": 41.523,
+    "lon": -77.294,
+    "report": "https://skisawmill.com/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/ski-sawmill/skireport"
+  },
+  {
+    "name": "Tussey Mountain",
+    "lat": 40.769,
+    "lon": -77.754,
+    "report": "https://tusseymountain.com/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/tussey-mountain/skireport"
+  },
+  {
+    "name": "Blue Knob",
+    "lat": 40.297,
+    "lon": -78.542,
+    "report": "https://blueknob.com/",
+    "secondary": "https://www.onthesnow.com/pennsylvania/blue-knob/skireport"
+  },
+  {
+    "name": "Gore Mountain",
+    "lat": 43.674,
+    "lon": -73.99,
+    "report": "https://goremountain.com/the-mountain/conditions/",
+    "secondary": "https://www.onthesnow.com/new-york/gore-mountain/skireport",
+    "allied": true
+  },
+  {
+    "name": "Whiteface",
+    "lat": 44.353,
+    "lon": -73.861,
+    "report": "https://whiteface.com/mountain/conditions/",
+    "secondary": "https://www.onthesnow.com/new-york/whiteface-mountain-resort/skireport",
+    "allied": true
+  },
+  {
+    "name": "Hunt Hollow",
+    "lat": 42.684,
+    "lon": -77.433,
+    "report": "https://hunthollow.com/",
+    "secondary": "https://www.onthesnow.com/new-york/hunt-hollow-ski-club/skireport"
+  },
+  {
+    "name": "Swain",
+    "lat": 42.477,
+    "lon": -77.855,
+    "report": "https://swain.com/",
+    "secondary": "https://www.onthesnow.com/new-york/swain/skireport"
+  },
+  {
+    "name": "Dry Hill",
+    "lat": 43.933,
+    "lon": -75.902,
+    "report": "https://skidryhill.com/",
+    "secondary": "https://www.onthesnow.com/new-york/dry-hill-ski-area/skireport"
   }
 ]
