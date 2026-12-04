@@ -1,6 +1,6 @@
 # IceCoast
 
-Daily at approximately **10 AM America/New_York**, send tomorrow's Indy ski briefing to the existing PCV Telegram chat. GitHub Actions schedules can run late. Two UTC triggers with a DST gate prevent a second scheduled report.
+Daily at approximately **10 AM America/New_York**, send tomorrow's Indy ski briefing to the existing PCV Telegram chat. GitHub Actions schedules can run late. UTC triggers with a DST gate target 10:07 AM Eastern, with 11:07 AM and 12:07 PM catch-up checks. A cached delivery date prevents repeat daily messages after successful delivery. GitHub may delay or omit scheduled runs; this is not an exact-time delivery guarantee.
 
 ## Sources and limits
 
@@ -8,7 +8,8 @@ The official Indy directory snapshot is the membership reference. `resorts.json`
 
 Candidates are sorted by calculated one-way road duration and filtered to ≤4.5 hours. OSRM estimates do **not** include traffic, departure-time forecasts, or road-weather delays. Origin defaults to an Upper East Side neighborhood centroid, not the exact home address; set `SKI_ORIGIN` as a repository secret containing `latitude,longitude` for door-to-door estimates. No address or phone number is committed.
 
-OnTheSnow supplies a separately labeled operating-status fallback and projected opening dates, with its own update label and source link. Official resort excerpts are shown verbatim with links and explicitly unverified publication dates. They may contain old reports, and are not treated as tomorrow's confirmed operating status. Open-Meteo supplies a separate next-day forecast at the base coordinates. Failures are labeled, never converted into invented conditions. This first version does not automatically certify pass blackouts, reservations, or tomorrow's operation; it links the official rules for checking. Closed resorts are excluded. Inclusion requires an OnTheSnow update no older than one day, positive operating trail/lift counts, and an official daily/tomorrow schedule (or a weekend-only status for a weekend target). Stale official excerpts cannot establish a schedule. Unclear status is excluded conservatively, even if the resort may actually be operating. If no resort qualifies, no Telegram message is sent. Diagnostics remain in workflow logs.
+OnTheSnow supplies a separately labeled operating-status fallback and projected opening dates, with its own update label and source link. Fresh secondary reports are parsed across the full terrain section, including both "Runs Open" and "Trails Open" layouts. Positive operating trail and lift counts establish current skiing even when an official site blocks automated access. Old season-opening projections elsewhere on a page cannot override current operating counts. Explicit known tomorrow closures and weekday restrictions are excluded. Future operation is expected from the current report, not guaranteed; the message labels current terrain separately from tomorrow's forecast. Unavailable official excerpts are omitted from Telegram. Zero trails/lifts, closed status, missing data, and reports over one day old remain excluded. If nothing qualifies, the daily job stays quiet. Routing/source failures are logged.
+
 
 ## Run
 

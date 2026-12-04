@@ -86,56 +86,61 @@ def official_report(resort):
         return 'STALE DATE(S) '+', '.join(stale)+' — do not assume current: '+excerpt
     return excerpt
 
+def parse_secondary(text):
+    """Read the report summary and terrain fields, excluding reviews/old season dates."""
+    updated = re.search(r'Last Updated:\s*([^.]*)', text)
+    body = text.split('closing dates.', 1)[-1]
+    closed = re.match(r'\s*(Temporarily Closed|Closed|Weekends Only)\b', body, re.I)
+    if closed and closed[1].lower() != 'weekends only':
+        summary = body.split('Recent Snowfall', 1)[0].strip()[:250]
+        return ('Updated '+updated[1]+': ' if updated else 'Date unknown: ')+summary
+    # Open reports often have NO standalone "Open" status, and counts occur AFTER
+    # Recent Snowfall. The old parser stopped before both fields and missed them.
+    terrain = text.split('Lifts & terrain',1)[-1].split('Provide Feedback',1)[0]
+    def count(labels):
+        match = re.search(rf'(?:{labels})\s+(\d+)\s*(?:/|of)\s*(\d+)',terrain,re.I)
+        return (int(match[1]),int(match[2])) if match else None
+    trails=count('Runs Open|Trails Open|Open Trails')
+    lifts=count('Lifts Open|Open Lifts|Lifts Operating')
+    if trails is None or lifts is None:
+        return 'Secondary operating status unavailable.'
+    state = 'Open' if trails[0] > 0 and lifts[0] > 0 else 'Closed'
+    if closed and closed[1].lower() == 'weekends only':
+        state='Weekends Only'
+    return (('Updated '+updated[1]+': ') if updated else 'Date unknown: ')+f'{state} · Trails Open {trails[0]}/{trails[1]} · Lifts Open {lifts[0]}/{lifts[1]}'
+
 def secondary_report(resort):
     text = BeautifulSoup(get(resort['secondary']).text, 'html.parser').get_text(' ', strip=True)
-    updated = re.search(r'Last Updated:\s*([^.]*)', text)
-    # Drop boilerplate before the actual operating-status section.
-    body = text.split("closing dates.", 1)[-1]
-    status = re.search(r'(Temporarily Closed|Closed|Open|Weekends Only)\s*[·•]?', body)
-    if not status:
-        return 'Secondary operating status unavailable.'
-    section = body[status.start():].split('Recent Snowfall',1)[0]
-    section = section.split('Provide Feedback',1)[0]
-    return ('Updated '+updated.group(1)+': ' if updated else 'Date unknown: ')+section[:350].strip()
-
+    return parse_secondary(text)
 
 def skiable_tomorrow(conditions, supplement, now):
-    """Fail closed: require fresh status, operating lifts/trails, and a schedule."""
-    target = now.date() + timedelta(days=1)
-    if re.search(r'closed|projected reopen|temporarily|status unavailable', supplement, re.I):
+    """Require fresh evidence of actual skiing, honor known tomorrow closures."""
+    target = now.date()+timedelta(days=1)
+    if re.search(r'Closed|status unavailable', supplement,re.I):
         return False
-    stamp = re.search(r'Updated ([A-Za-z]{3}) (\d{1,2})', supplement)
+    stamp=re.search(r'Updated ([A-Za-z]{3}) (\d{1,2})',supplement)
     if not stamp:
         return False
     try:
-        published = datetime.strptime(f'{now.year} {stamp[1]} {stamp[2]}','%Y %b %d').date()
+        published=datetime.strptime(f'{now.year} {stamp[1]} {stamp[2]}','%Y %b %d').date()
         if published > now.date():
-            published = published.replace(year=published.year-1)
+            published=published.replace(year=published.year-1)
         if not 0 <= (now.date()-published).days <= 1:
             return False
     except ValueError:
         return False
-    if not re.search(r'\bOpen\b', supplement):
+    for label in ('Trails Open','Lifts Open'):
+        match=re.search(rf'{label}\s+(\d+)\s*/\s*\d+',supplement,re.I)
+        if not match or int(match[1]) <= 0:
+            return False
+    if 'Weekends Only' in supplement and target.weekday() < 5:
         return False
-    # Accept label-before-value and value-before-label layouts, never totals alone.
-    def positive(label):
-        for pattern in (rf'{label}\s*[:|]?\s*(\d+)(?:\s*/\s*\d+)?',
-                        rf'(\d+)(?:\s*/\s*\d+)?\s*{label}'):
-            match = re.search(pattern, supplement, re.I)
-            if match and int(match[1]) > 0:
-                return True
-        return False
-    if not positive(r'(?:Trails Open|Open Trails)') or not positive(r'(?:Lifts Open|Open Lifts|Lifts Operating)'):
-        return False
-    # Stale official copy cannot establish tomorrow's operating schedule.
-    schedule = conditions if not re.search(r'STALE|unavailable|could not', conditions, re.I) else ''
-    if re.search(r'(?:closed|no skiing)\s+tomorrow|tomorrow[^.|]{0,35}closed', schedule, re.I):
-        return False
-    weekday = target.strftime('%A')
-    if re.search(rf'closed\s+(?:on\s+)?{weekday}', schedule, re.I):
-        return False
-    return bool(re.search(r'open daily|open (?:seven|7) days|open tomorrow|tomorrow[^.|]{0,30}open', schedule, re.I)
-                or (target.weekday() >= 5 and 'Weekends Only' in supplement))
+    # Only the current report can override fresh operating counts.
+    if not re.search(r'STALE|unavailable|could not',conditions,re.I):
+        weekday=target.strftime('%A')
+        if re.search(rf'closed\s+(?:on\s+)?(?:tomorrow|{weekday})\b|tomorrow[^.|]{{0,35}}closed',conditions,re.I):
+            return False
+    return True
 
 
 def forecast(resort, target):
@@ -201,7 +206,7 @@ def build(now, origin, max_hours, limit):
                 candidates.append(resort)
     candidates.sort(key=lambda r:r['hours'])
     blocks = [f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nIndy • ≤{max_hours:g}h drive • checked {now:%b %d, %I:%M %p} ET',
-        'Forecast: Open-Meteo at resort base. Only fresh reports with operating lifts/trails and a tomorrow-compatible schedule are included. Confirm Indy access before booking.']
+        'Forecast: Open-Meteo at resort base. Operating terrain is from the latest report; tomorrow’s hours may change.']
     included = 0
     for r in candidates:
         try:
@@ -222,7 +227,8 @@ def build(now, origin, max_hours, limit):
             weather = 'Forecast unavailable.'
         hours, minutes = divmod(round(r['hours']*60),60)
         access = 'Allied: 25% off window rate, up to 2 days' if r.get('allied') else 'Indy partner: check blackout/reservation rules'
-        blocks.append(f'{r["name"]} • {round(r["miles"])} mi • {hours}h {minutes:02}m\n{access}\nTomorrow: {weather}\nStatus via OnTheSnow: {supplement}\nOfficial excerpt (publication date unverified): {conditions[:280]}\n{r["report"]}\n{r["secondary"]}')
+        detail = '' if re.search(r'STALE|unavailable|could not', conditions, re.I) else f'\nMountain report: {conditions[:280]}'
+        blocks.append(f'{r["name"]} • {round(r["miles"])} mi • {hours}h {minutes:02}m\n{access}\nTomorrow: {weather}\nLatest terrain: {supplement}{detail}\n{r["report"]}\n{r["secondary"]}')
         if included >= limit:
             break
     if not included:
@@ -242,14 +248,18 @@ def main():
         send(f'⛷ IceCoast • tomorrow {target:%a, %b %d, %Y}\nPreview • Indy • up to 4h 30m\n\nNo verified skiable options found in the latest check.\n\nDaily alerts stay quiet when no resort qualifies.')
         print('One-time Telegram preview sent.')
         return
-    # Two UTC schedules preserve 10 AM ET through DST. Gate by scheduled event,
-    # rather than runner start time, so a delayed Actions job still delivers.
+    # Morning check plus two catch-ups, with local-time/DST gating.
     schedule = os.environ.get('SCHEDULE_CRON')
     if schedule:
-        expected = '0 14 * * *' if now.dst() else '0 15 * * *'
-        if schedule != expected:
+        scheduled_hour = int(schedule.split()[1])
+        local_hour = (scheduled_hour + int(now.utcoffset().total_seconds()/3600)) % 24
+        if local_hour not in (10,11,12):
             print('Skipping alternate DST schedule.')
             return
+    sent_file = ROOT/'state'/'sent-date.txt'
+    if args.send and schedule and sent_file.exists() and sent_file.read_text().strip() == now.date().isoformat():
+        print('Today’s report already delivered; skipping duplicate.')
+        return
     # Neighborhood centroid; exact home location stays in a GitHub secret.
     origin = tuple(map(float,os.environ.get('SKI_ORIGIN','40.774,-73.960').split(',')))
     if len(origin)!=2 or not (-90<=origin[0]<=90 and -180<=origin[1]<=180):
@@ -261,6 +271,9 @@ def main():
     print(report)
     if args.send and report:
         send(report)
+        sent_file.parent.mkdir(parents=True,exist_ok=True)
+        sent_file.write_text(now.date().isoformat())
+        print('Telegram report sent successfully.')
     elif not report:
         print('No verified skiable options for tomorrow; no Telegram notification.')
 

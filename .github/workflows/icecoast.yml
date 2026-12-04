@@ -1,8 +1,10 @@
 name: IceCoast daily ski report
 on:
   schedule:
-    - cron: '0 14 * * *'
-    - cron: '0 15 * * *'
+    - cron: '7 14 * * *'
+    - cron: '7 15 * * *'
+    - cron: '7 16 * * *'
+    - cron: '7 17 * * *'
   workflow_dispatch:
     inputs:
       send_message:
@@ -32,6 +34,13 @@ jobs:
       - run: pip install -r ski/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: python -m unittest discover -s tests -p test_ski.py
+      - name: Restore delivery state
+        uses: actions/cache@v4
+        with:
+          path: ski/state/
+          key: ski-delivery-${{ github.run_id }}
+          restore-keys: |
+            ski-delivery-
       - name: Build tomorrow’s report
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}

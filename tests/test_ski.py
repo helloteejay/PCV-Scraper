@@ -1,6 +1,7 @@
 import importlib.util
 from pathlib import Path
 import unittest
+import tempfile
 from unittest.mock import patch
 from datetime import datetime
 
@@ -41,12 +42,35 @@ class BriefingTests(unittest.TestCase):
                        'Updated Mar 23: Open · Trails Open 8/23 Lifts Open 2/9',
                        'Secondary operating status unavailable.']:
             self.assertFalse(m.skiable_tomorrow('Open daily',status,now))
-        for official in ['STALE Open daily','Open daily. Closed tomorrow', 'Schedule unavailable']:
+        for official in ['Open daily. Closed tomorrow', 'Closed Wednesday']:
             self.assertFalse(m.skiable_tomorrow(official,good,now))
+    def test_real_open_report_layout_regression(self):
+        text = ('Last Updated: Dec 04. The Belleayre snow report has 3 of 8 lifts open. '
+                'only recorded during opening to closing dates. Recent Snowfall 0 inches '
+                'Snow depth Base 6 inches Lifts & terrain Lifts Open 3 / 8 Runs Open 6 / 62 '
+                'Provide Feedback Resort Overview Dec 12 Projected Opening')
+        summary=m.parse_secondary(text)
+        self.assertEqual('Updated Dec 04: Open · Trails Open 6/62 · Lifts Open 3/8',summary)
+        self.assertTrue(m.skiable_tomorrow('Official report unavailable.',summary,datetime(2026,12,4,10,tzinfo=m.ET)))
+    def test_closed_and_missing_reports_stay_excluded(self):
+        now=datetime(2026,12,4,10,tzinfo=m.ET)
+        for text in ['Last Updated: Dec 04. opening to closing dates. Closed · Projected reopening Dec 11. Recent Snowfall',
+                     'Last Updated: Dec 04. no terrain available',
+                     'Last Updated: Dec 04. Lifts & terrain Lifts Open 0 / 8 Runs Open 0 / 62 Provide Feedback']:
+            self.assertFalse(m.skiable_tomorrow('Open daily',m.parse_secondary(text),now))
     def test_empty_report_never_sends(self):
         with patch.object(m,'build',return_value=''),patch.object(m,'send') as sender,patch.object(m.sys,'argv',['report.py','--send']):
             m.main()
         sender.assert_not_called()
+    def test_scheduled_catchups_do_not_send_twice(self):
+        class FrozenDateTime(datetime):
+            @classmethod
+            def now(cls, tz=None):
+                return datetime(2026,12,4,10,7,tzinfo=m.ET)
+        with tempfile.TemporaryDirectory() as tmp,patch.object(m,'ROOT',Path(tmp)),patch.object(m,'datetime',FrozenDateTime),patch.dict(m.os.environ,{'SCHEDULE_CRON':'7 15 * * *'}),patch.object(m,'build',return_value='Ski report'),patch.object(m,'send') as sender,patch.object(m.sys,'argv',['report.py','--send']):
+            m.main()
+            m.main()
+        sender.assert_called_once_with('Ski report')
     def test_delivery_failures_raise(self):
         with patch.dict(m.os.environ,{'TELEGRAM_BOT_TOKEN':'test','TELEGRAM_CHAT_ID':'test'}),patch.object(m.requests,'post',side_effect=m.requests.Timeout()):
             with self.assertRaisesRegex(RuntimeError,'delivery failed'):
